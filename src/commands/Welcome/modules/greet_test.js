@@ -19,7 +19,7 @@ async function prepare(type, client, guild, member) {
 
     if (type === 'levelup') {
         const config = await getLevelingConfig(client, guild.id);
-        const template = config.levelUpMessage || '{user} awansuje na poziom {level}!';
+        const template = config.levelUpMessage || '{user} reached level {level}!';
         return {
             channelId: config.levelUpChannel || guild.systemChannelId,
             payload: { content: formatLevelUpMessage(member, { level: 5, xp: 0 }, { ...config, levelUpMessage: template }) },
@@ -33,8 +33,8 @@ async function prepare(type, client, guild, member) {
 export async function runMessageTest(interaction, client) {
     await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
     const { guild, member } = interaction;
-    const type = interaction.options.getString('typ');
-    const isPublic = interaction.options.getBoolean('publicznie') ?? false;
+    const type = interaction.options.getString('type');
+    const isPublic = interaction.options.getBoolean('public') ?? false;
     const reply = (data) => InteractionHelper.safeEditReply(interaction, data);
 
     const { channelId, payload } = await prepare(type, client, guild, member);
@@ -47,14 +47,14 @@ export async function runMessageTest(interaction, client) {
 
     const channel = channelId ? guild.channels.cache.get(channelId) : null;
     if (!channel?.isTextBased()) {
-        return reply({ content: '❌ Dla tej wiadomości nie ustawiono kanału.' });
+        return reply({ content: '❌ No channel is set for this message.' });
     }
 
     const needed = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks];
     if (!channel.permissionsFor(guild.members.me)?.has(needed)) {
-        return reply({ content: `❌ Bot nie ma uprawnień do pisania lub osadzania linków na ${channel}.` });
+        return reply({ content: `❌ The bot cannot send messages or embeds in ${channel}.` });
     }
 
     await channel.send({ ...message, content: `**[TEST]** ${message.content ?? ''}`.trim() });
-    return reply({ content: `✅ Wysłano na ${channel}.` });
+    return reply({ content: `✅ Sent to ${channel}.` });
 }
