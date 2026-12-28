@@ -1,0 +1,9 @@
+[
+  {
+    "host": "localhost",
+    "port": 2333,
+    "password": "youshallnotpass",
+    "secure": false,
+    "name": "NodeLink"
+  }
+]
